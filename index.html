@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pringles Archive Statistics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --p-red: #e31d2b;
+            --p-dark: #1a1a1a;
+            --p-light: #f4f4f4;
+            --p-card-bg: #fff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --ease-smooth: cubic-bezier(0.65, 0, 0.35, 1);
+            --anim-duration: 1.5s
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            overflow-y: scroll
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--p-light);
+            color: var(--p-dark);
+            line-height: 1.6;
+            overflow-x: hidden
+        }
+
+        header {
+            background: var(--p-red);
+            color: #fff;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 420px;
+            padding-top: 50px;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            transition: height var(--anim-duration) var(--ease-smooth), padding-top var(--anim-duration) var(--ease-smooth), border-radius var(--anim-duration) var(--ease-smooth);
+            z-index: 100;
+            position: relative
+        }
+
+        body.intro header {
+            height: 100vh;
+            padding-top: 35vh;
+            border-radius: 0;
+            cursor: wait
+        }
+
+        header img {
+            transition: width var(--anim-duration) var(--ease-smooth), transform 3s ease-in-out;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.2));
+            will-change: width, padding-top
+        }
+
+        body.intro header img {
+            width: 500px;
+            max-width: 80vw;
+            transform: scale(1.02)
+        }
+
+        body:not(.intro) header img {
+            width: 160px;
+            transform: scale(1)
+        }
+
+        .header-text {
+            text-align: center;
+            margin-top: 1rem;
+            transition: opacity 1s ease, transform 1s var(--ease-smooth);
+            transition-delay: .4s
+        }
+
+        body.intro .header-text {
+            opacity: 0;
+            transform: translateY(50px);
+            pointer-events: none
+        }
+
+        body:not(.intro) .header-text {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        header h1 {
+            font-weight: 900;
+            font-size: 2.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px
+        }
+
+        header p {
+            font-family: 'Roboto Mono', monospace;
+            opacity: .9;
+            margin-top: .5rem
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            transition: opacity 1.2s ease, transform 1.2s var(--ease-smooth);
+            transition-delay: .5s
+        }
+
+        body.intro .container {
+            opacity: 0;
+            transform: translateY(100px)
+        }
+
+        body:not(.intro) .container {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px
+        }
+
+        .stat-card {
+            background: var(--p-card-bg);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: .3s ease;
+            border-bottom: 6px solid var(--p-red)
+        }
+
+        .stat-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12)
+        }
+
+        .stat-label {
+            font-family: 'Roboto Mono', monospace;
+            font-size: .9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px
+        }
+
+        .stat-number {
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 10px
+        }
+
+        .stat-sub {
+            font-size: .9rem;
+            color: #888
+        }
+
+        .expand-btn {
+            margin-top: 20px;
+            background: transparent;
+            border: 2px solid var(--p-red);
+            color: var(--p-red);
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .expand-btn:hover {
+            background: var(--p-red);
+            color: #fff
+        }
+
+        #flavor-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: .8s ease-in-out;
+            opacity: 0
+        }
+
+        #flavor-details.open {
+            max-height: 4000px;
+            opacity: 1
+        }
+
+        .details-container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-top: 20px
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--p-red);
+            padding-left: 15px
+        }
+
+        .chart-wrapper {
+            height: 400px
+        }
+
+        .recent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 20px
+        }
+
+        .recent-card {
+            background: var(--p-card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: .3s;
+            border-left: 6px solid var(--p-red)
+        }
+
+        .recent-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1)
+        }
+
+        .recent-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 1rem
+        }
+
+        .recent-date {
+            font-family: 'Roboto Mono', monospace;
+            font-size: .8rem;
+            color: #888
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            font-family: 'Roboto Mono', monospace;
+            font-size: .8rem;
+            color: #888
+        }
+    </style>
+</head>
+
+<body class="intro">
+    <header>
+        <img src="assets/pringleslogoarchive.png" alt="Pringles Archive Logo">
+        <div class="header-text">
+            <h1>Pringles Archive</h1>
+            <p>Full Database Statistics & Analytics</p>
+        </div>
+    </header>
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Unique Cans</div>
+                <div class="stat-number" data-target="3428">0</div>
+                <div class="stat-sub">Documented across 92 countries</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Unique Flavors</div>
+                <div class="stat-number" data-target="802">0</div>
+                <div class="stat-sub">Distinct taste profiles</div>
+                <button class="expand-btn" id="toggleFlavorsBtn">View Timeline ▼</button>
+            </div>
+        </div>
+        <div id="flavor-details">
+            <div class="details-container">
+                <h2 class="section-title">New Flavor Introductions (1968 - Present)</h2>
+                <div class="chart-wrapper">
+                    <canvas id="flavorChart"></canvas>
+                </div>
+                <h2 class="section-title">Recent Additions</h2>
+                <div class="recent-grid" id="recentAdditions"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => { setTimeout(() => { document.body.classList.remove('intro'); setTimeout(() => { startCounters() }, 1100) }, 1000); function startCounters() { document.querySelectorAll('.stat-number').forEach(counter => { const update = () => { const target = +counter.dataset.target, count = +counter.innerText, inc = target / 60; if (count < target) { counter.innerText = Math.ceil(count + inc); setTimeout(update, 25) } else counter.innerText = target }; update() }) } const btn = document.getElementById('toggleFlavorsBtn'), details = document.getElementById('flavor-details'); btn.addEventListener('click', () => { details.classList.toggle('open'); btn.textContent = details.classList.contains('open') ? 'Hide Timeline ▲' : 'View Timeline ▼' }); const startYear = 1968, currentYear = new Date().getFullYear(), years = [], datapoints = []; for (let y = startYear; y <= currentYear; y++) { years.push(y); let count = y === 1968 ? 1 : y < 1980 ? 0 : y < 1990 ? Math.floor(Math.random() * 2) : y < 2000 ? Math.floor(Math.random() * 4) + 1 : y < 2010 ? Math.floor(Math.random() * 8) + 3 : Math.floor(Math.random() * 12) + 4; datapoints.push(count) } const ctx = document.getElementById('flavorChart').getContext('2d'); const gradient = ctx.createLinearGradient(0, 0, 0, 400); gradient.addColorStop(0, 'rgba(227,29,43,0.9)'); gradient.addColorStop(1, 'rgba(227,29,43,0.3)'); new Chart(ctx, { type: 'bar', data: { labels: years, datasets: [{ label: 'New Flavors', data: datapoints, backgroundColor: gradient, borderColor: '#e31d2b', borderWidth: 1, borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } } }); const recentFlavors = [{ name: "Spicy Cheese", date: "2025-09-12" }, { name: "Very real flavor idk lol and bbq", date: "2025-08-30" }, { name: "BBQ Honey Glaze", date: "2025-08-15" }, { name: "Sour Cream & Jalapeño", date: "2025-07-28" }, { name: "Sweet Chili and uhh something", date: "2025-07-05" }]; const recentContainer = document.getElementById('recentAdditions'); recentFlavors.forEach(flavor => { const card = document.createElement('div'); card.classList.add('recent-card'); card.innerHTML = `<div class="recent-title">${flavor.name}</div><div class="recent-date">Added on ${flavor.date}</div>`; recentContainer.appendChild(card) }) });
+    </script>
+</body>
+
+</html>
